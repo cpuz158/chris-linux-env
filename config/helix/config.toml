@@ -1,0 +1,5 @@
+theme = "dracula"
+
+[editor]
+true-color = true
+clipboard-provider = "termcode"

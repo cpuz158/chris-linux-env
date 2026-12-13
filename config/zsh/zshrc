@@ -1,0 +1,67 @@
+# Oh My Zsh
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+
+plugins=(
+  git
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+
+[ -f "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
+
+# PATH
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Default editor
+export EDITOR=hx
+export VISUAL=hx
+
+# Package update shortcut (Debian/Ubuntu)
+if command -v apt >/dev/null 2>&1; then
+  alias sup='sudo apt update && sudo apt upgrade -y'
+fi
+
+# Midnight Commander cwd wrapper
+if [ -f /usr/lib/mc/mc-wrapper.sh ]; then
+  alias mc='source /usr/lib/mc/mc-wrapper.sh --nosubshell'
+elif [ -f /usr/libexec/mc/mc-wrapper.sh ]; then
+  alias mc='source /usr/libexec/mc/mc-wrapper.sh --nosubshell'
+fi
+
+# No-icon lsd
+if command -v lsd >/dev/null 2>&1; then
+  alias ls='lsd'
+  alias lsd='lsd --icon=never'
+fi
+
+# Yazi cwd wrapper
+function y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
+
+# Environment-aware clipboard copy (Wayland -> X11 -> OSC 52)
+function pbcopy() {
+  if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then
+    wl-copy
+  elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
+    xclip -selection clipboard
+  else
+    printf '\033]52;c;%s\a' "$(base64 | tr -d '\r\n')"
+  fi
+}
+
+# Google Cloud shortcuts
+if command -v gcloud >/dev/null 2>&1; then
+  alias glogin="gcloud auth login --no-launch-browser"
+  alias gadc="gcloud auth application-default login --no-launch-browser"
+fi
+
+# Machine-local overrides (secrets, workstation aliases, etc.)
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"

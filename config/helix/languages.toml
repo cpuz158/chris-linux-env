@@ -1,0 +1,9 @@
+[[language]]
+name = "python"
+[language.formatter]
+command = "ruff"
+args = ["format", "-"]
+
+[[grammar]]
+name = "gotmpl"
+source = { git = "https://github.com/ngalaiko/tree-sitter-go-template", rev = "master" }
